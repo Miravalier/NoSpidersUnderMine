@@ -11,13 +11,13 @@ namespace NoSpidersUnderMine
         static void OnSpawnsAvatar(PlayerEvent playerEvent)
         {
             PlayerEvent.SpawnsAvatar spawnEvent = (PlayerEvent.SpawnsAvatar)playerEvent;
-            Debug.Log("[@@@] Avatar Spawned");
+            Debug.Log("[NoSpiders] Avatar Spawned");
             playerEntity = spawnEvent.Avatar;
         }
 
         static void OnDestroysAvatar(PlayerEvent playerEvent)
         {
-            Debug.Log("[@@@] Avatar Destroyed");
+            Debug.Log("[NoSpiders] Avatar Destroyed");
             playerEntity = null;
         }
 
@@ -26,7 +26,6 @@ namespace NoSpidersUnderMine
         [HarmonyPostfix]
         public static void OnHUDStartup()
         {
-            Debug.Log("[@@@] Hooking Player Events");
             foreach (SimulationPlayer player in Game.Instance.Simulation.Players)
             {
                 player.RegisterEvent(PlayerEvent.EventType.SpawnsAvatar, OnSpawnsAvatar);
@@ -44,14 +43,12 @@ namespace NoSpidersUnderMine
 
             if (playerEntity != null && entity.name.ToLower().Contains("spider"))
             {
-                Debug.Log("[@@@] Found a spider");
-
                 HealthExt healthExt = entity.gameObject.GetComponent<HealthExt>();
                 if (healthExt == null)
                 {
-                    Debug.Log("[@@@] Spider has no health component");
                     return;
                 }
+
 
                 var args = new HealthExt.ChangeHPArgs();
                 args.origin = playerEntity;
@@ -60,9 +57,9 @@ namespace NoSpidersUnderMine
                 args.ignoreGrace = true;
                 args.silent = true;
                 args.source = playerEntity;
-                int x;
-                var result = healthExt.ChangeHP(args, out x);
-                Debug.Log($"[@@@] Killed a spider: {result}");
+                int unused;
+                healthExt.ChangeHP(args, out unused);
+                Debug.Log($"[NoSpiders] Killed a spider");
             }
         }
     }
